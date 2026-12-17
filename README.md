@@ -1,49 +1,77 @@
 # GetFly Personal To-Do App
-Multi-user task manager where each user sees only their own tasks.
+
+A multi-user task manager built with Flutter, Node.js and MongoDB. Each user signs in to their own account and can access only their own tasks.
 
 ## Features
-- Register, log in, log out
-- Create, view, edit, delete, complete and reopen tasks (title, description, priority, due date/time)
-- Pending, completed, overdue and upcoming views, search and priority filter
-- Profile update and password change
+- User registration, login and logout
+- Create, view, edit and delete tasks
+- Mark tasks as complete or reopen them
+- Title, description, priority and due date/time for each task
+- Pending, completed, overdue and upcoming views
+- Search by title or description, filter by priority
+- View and update profile, change password
 
 ## Technologies
-Flutter, Node.js with Express.js, MongoDB (Mongoose), JWT, bcrypt
+- **Mobile app:** Flutter, Riverpod, Dio, shared_preferences
+- **Backend:** Node.js, Express.js, JWT, bcryptjs
+- **Database:** MongoDB (Mongoose)
 
 ## Setup
-Requirements: Node.js 18+, MongoDB (local or Atlas), Flutter (latest stable).
+Requirements: Node.js 18+, Flutter SDK, Android SDK, and MongoDB (local or Atlas).
 
-Backend:
+### 1. Backend
 ```
 cd backend
 npm install
-cp .env.example .env   # then edit the values
+copy .env.example .env      # macOS/Linux: cp .env.example .env
 npm start
 ```
-| Variable | Meaning |
-|---|---|
-| PORT | API port (default 5000) |
-| MONGO_URI | MongoDB connection string |
-| JWT_SECRET | Long random string for signing tokens |
 
-Mobile app:
+Set these in `backend/.env`:
+
+| Variable | Description |
+|---|---|
+| `PORT` | Server port, default 5000 |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Long random string used to sign login tokens |
+
+With Atlas, also add your IP address under Network Access.
+
+### 2. Mobile app
 ```
 cd app
 flutter create . --project-name getfly_todo
-flutter pub add http shared_preferences
+flutter pub get
 flutter run
 ```
-The default API address `http://10.0.2.2:5000` works on the Android emulator. On a real phone (same Wi-Fi):
-`flutter run --dart-define=API_URL=http://YOUR_PC_IP:5000`
 
-For a release APK, add the INTERNET permission to `android/app/src/main/AndroidManifest.xml` and use an HTTPS backend.
+The backend address is `baseUrl` in `lib/service/api_service.dart`.
 
-## Structure
-- `backend/server.js`: models, auth middleware, routes
-- `app/lib/`: `main.dart` (login/register), `home.dart` (list, filters), `task_form.dart`, `profile.dart`, `api.dart` (HTTP and token)
+- **Phone over USB:** keep `http://localhost:5000/api` and run `adb reverse tcp:5000 tcp:5000`.
+- **Android emulator:** use `http://10.0.2.2:5000/api`.
 
-## Accounts and privacy
-Passwords are hashed with bcrypt. Login returns a JWT that the app sends with each request. The server takes the user ID from the verified token, never from the request body, and every task query includes it. Another user's task returns 404. Changing the password invalidates older tokens.
+## Project structure
+```
+backend/
+  server.js            models, auth middleware, API routes
+  .env.example         sample environment variables
+app/lib/
+  main.dart            app start, login and register screen
+  auth.dart            login state (Riverpod)
+  home.dart            task list, search and filters
+  task_form.dart       add and edit task
+  profile.dart         profile and password
+  widgets.dart         shared widgets
+  service/api_service.dart   API calls
+```
+
+## Accounts and private tasks
+- Passwords are stored as bcrypt hashes.
+- Login and registration return a JWT, which the app stores and sends with each request. It expires after 7 days.
+- The backend takes the user ID from the verified token.
+- Every task query is limited to that user ID, so requesting another user's task returns "Task not found".
 
 ## Screenshots
-Add images to `screenshots/`.
+| Login | Tasks | Add task | Profile |
+|---|---|---|---|
+| ![Login](assets/screenshots/login.jpg) | ![Tasks](assets/screenshots/home.jpg) | ![Detail task](assets/screenshots/detailTask.jpg) | ![Add task](assets/screenshots/addTask.jpg) | ![Profile](assets/screenshots/profile.jpg) |
