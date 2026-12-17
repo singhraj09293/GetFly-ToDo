@@ -13,6 +13,12 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.use((req, res, next) => {
+  const start = Date.now();
+  console.log('AAYA', req.method, req.url);
+  res.on('finish', () => console.log('GAYA', res.statusCode, Date.now() - start, 'ms'));
+  next();
+});
 
 // 2. Database models
 const userSchema = new mongoose.Schema({
@@ -80,13 +86,15 @@ app.post('/api/register', async (req, res) => {
 app.post('/api/login', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
-
+  console.log('1 DB query shuru');
   const user = await User.findOne({ email: email });
+  console.log('2 user mila?', !!user);
   if (!user) {
     return res.status(401).json({ message: 'Wrong email or password' });
   }
 
   const correct = await bcrypt.compare(password, user.password);
+  console.log('3 password check', correct);
   if (!correct) {
     return res.status(401).json({ message: 'Wrong email or password' });
   }
